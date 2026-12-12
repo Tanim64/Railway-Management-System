@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Ticket - Railway System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* হোভার করলে সিট সুন্দরভাবে বড় হবে */
+        .seat-label:hover {
+            transform: scale(1.05);
+            transition: 0.2s;
+        }
+        /* সিলেক্ট করলে সিটের রঙ গাঢ় সবুজ হবে */
+        .btn-check:checked + .seat-label {
+            background-color: #198754 !important;
+            color: white !important;
+            border-color: #198754 !important;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-primary px-3">
+        <a class="navbar-brand" href="/dashboard">🚆 Railway System</a>
+        <a href="/dashboard" class="btn btn-sm btn-outline-light">Back to Search</a>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        <div class="card shadow mx-auto" style="max-width: 800px; border-radius: 15px;">
+            <!-- Header -->
+            <div class="card-header bg-primary text-white py-3" style="border-radius: 15px 15px 0 0;">
+                <h4 class="mb-0">{{ train.train_name }} ({{ class_type }})</h4>
+                <small>Journey Date: {{ date }}</small>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="POST" action="/confirm_booking">
+                    <input type="hidden" name="journey_id" value="{{ journey_id }}">
+                    
+                    <!-- Passenger Name -->
+                    <div class="mb-4">
+                        <label class="fw-bold fs-5">Passenger Name</label>
+                        <input type="text" name="name" class="form-control form-control-lg" required placeholder="Enter passenger full name">
+                    </div>
+                    
+                    <!-- Seat Grid -->
+                    <h5 class="mt-4 mb-3 fw-bold text-secondary">Available Seats (Click to Select)</h5>
+                    <div class="row g-2">
+                        {% for seat in seats %}
+                        <div class="col-4 col-md-2">
+                            <input type="checkbox" class="btn-check" name="seat_ids" id="seat_{{ seat.seat_id }}" value="{{ seat.seat_id }}">
+                            <label class="btn btn-outline-success w-100 py-2 seat-label" for="seat_{{ seat.seat_id }}">
+                                <strong>{{ seat.seat_number }}</strong><br>
+                                <small>৳ {{ seat.fare }}</small>
+                            </label>
+                        </div>
+                        {% else %}
+                        <div class="col-12 text-center py-4">
+                            <h5 class="text-danger">No seats available for this class on this date.</h5>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    {% if seats %}
+                    <div class="mt-5">
+                        <button type="submit" class="btn btn-primary w-100 py-3 fs-5 fw-bold" style="border-radius: 10px;">Confirm Booking</button>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

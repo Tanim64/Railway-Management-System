@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Railway System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3">
+        <a class="navbar-brand" href="#">🚆 Railway System</a>
+        <div class="d-flex align-items-center">
+            {% if session.role == 'admin' %}
+                <a href="/admin_dashboard" class="text-white me-3 fw-bold">Admin Panel</a>
+            {% endif %}
+            <a href="/my_tickets" class="text-white me-3 fw-bold">My Tickets</a>
+            <a href="/chat" class="text-white me-3 fw-bold">🤖 Assistant</a>
+            <a href="/terms" class="text-white me-3">Terms</a>
+            <a href="/privacy" class="text-white me-3">Privacy</a>
+            <span class="text-white me-3">Welcome, {{ session.full_name }}</span>
+            <a href="/logout" class="btn btn-sm btn-outline-light">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for c, m in messages %}
+              <div class="alert alert-{{ c }} text-center">{{ m }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Search Form -->
+        <div class="card shadow mx-auto mb-5" style="max-width: 900px; border-radius: 15px;">
+            <div class="card-header bg-success text-white text-center py-3" style="border-radius: 15px 15px 0 0;">
+                <h4 class="mb-0">Search Trains</h4>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <form method="POST" action="/search">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="fw-bold">From Station</label>
+                            <select name="source" class="form-select" required>
+                                <option value="">Select Source</option>
+                                {% for s in stations %}
+                                    <option value="{{ s.station_name }}">{{ s.station_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="fw-bold">To Station</label>
+                            <select name="destination" class="form-select" required>
+                                <option value="">Select Destination</option>
+                                {% for s in stations %}
+                                    <option value="{{ s.station_name }}">{{ s.station_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="fw-bold">Journey Date</label>
+                            <input type="date" name="date" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 py-2 fs-5">Search Trains</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        {% if session.role == 'admin' %}
+        <div class="mt-5 mb-5">
+            <h3 class="text-success fw-bold mb-3">Admin Panel - Booked Tickets</h3>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr><th>PNR</th><th>Passenger</th><th>Total Fare</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for t in booked_tickets %}
+                        <tr>
+                            <td><strong>{{ t.pnr }}</strong></td>
+                            <td>{{ t.passenger_name }}</td>
+                            <td>৳ {{ t.total_fare }}</td>
+                            <td>
+                                <form method="POST" action="/cancel/{{ t.ticket_id }}" onsubmit="return confirm('Cancel this ticket?');">
+                                    <button class="btn btn-sm btn-danger">Cancel</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No tickets booked yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

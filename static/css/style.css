@@ -1,0 +1,84 @@
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* Premium Navbar */
+.navbar-custom {
+    background: linear-gradient(90deg, #1e3a8a, #3b82f6) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    padding: 15px 20px;
+}
+.navbar-custom .navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #fff !important;
+}
+.navbar-custom a {
+    color: #e2e8f0 !important;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+.navbar-custom a:hover {
+    color: #fbbf24 !important;
+}
+
+/* Card Design */
+.premium-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+.card-header-custom {
+    background: linear-gradient(90deg, #2563eb, #60a5fa) !important;
+    border-radius: 20px 20px 0 0 !important;
+    color: white;
+    font-weight: 600;
+}
+
+/* Buttons */
+.btn-custom-primary {
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-custom-primary:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+    color: white;
+}
+
+/* Form Inputs */
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 10px 15px;
+}
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+    border-color: #3b82f6;
+}
+
+/* Seat Buttons */
+.seat-btn {
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+.seat-btn:hover {
+    transform: scale(1.1);
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .train-card { border-radius: 15px; margin-bottom: 20px; border: none; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .train-header { background-color: #f8f9fa; border-radius: 15px 15px 0 0; padding: 15px; border-bottom: 1px solid #ddd; }
+        .train-name { color: #d97706; font-weight: bold; font-size: 1.2rem; }
+        .class-box { background-color: #e2e8f0; border-radius: 10px; padding: 15px; text-align: center; height: 100%; }
+        .class-name { font-weight: bold; font-size: 1.1rem; color: #1e293b; }
+        .fare { color: #15803d; font-weight: bold; font-size: 1.2rem; margin: 10px 0; }
+        .seats-info { font-size: 0.9rem; color: #475569; }
+        .btn-book { background-color: #15803d; color: white; border-radius: 20px; padding: 8px 20px; width: 100%; }
+        .btn-book:hover { background-color: #166534; color: white; }
+        .timeline { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-primary px-3 mb-4">
+        <a class="navbar-brand" href="/dashboard">🚆 Railway System</a>
+        <a href="/dashboard" class="btn btn-sm btn-outline-light">Back to Search</a>
+    </nav>
+
+    <div class="container">
+        <h4 class="text-center text-primary fw-bold mb-4">{{ source }} to {{ destination }} <br><small class="text-muted">Date: {{ date }}</small></h4>
+        
+        {% if trains %}
+            {% for train in trains %}
+            <div class="card train-card">
+                <div class="train-header">
+                    <div class="train-name">
+                        <a href="/train_info/{{ train.train_id }}" class="text-decoration-none" style="color: #d97706;">
+                            {{ train.train_name }} ({{ train.train_number }}) ℹ️
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Timeline -->
+                    <div class="timeline d-flex align-items-center">
+                        <div>
+                            <small class="text-muted">Departure</small>
+                            <h5 class="fw-bold mb-0">{{ train.source_station }}</h5>
+                            <small>{{ train.departure_time | format_time }}</small>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-success fs-4">➡️</span>
+                            <br><small class="text-muted">Journey</small>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">Arrival</small>
+                            <h5 class="fw-bold mb-0">{{ destination }}</h5>
+                            <small>Arrival Time</small>
+                        </div>
+                    </div>
+
+                    <!-- Class Selection Grid -->
+                    <div class="row mt-4 g-3">
+                        {% for cls in train.classes %}
+                        <div class="col-md-4 col-6">
+                            <div class="class-box">
+                                <div class="class-name">{{ cls.class_type }}</div>
+                                <div class="fare">৳ {{ cls.fare }}</div>
+                                <div class="seats-info">Available: <strong>{{ cls.available_seats }}</strong> seats</div>
+                                <br>
+                                <a href="/book/{{ train.train_id }}/{{ date }}/{{ cls.class_type }}" class="btn btn-book btn-sm">BOOK NOW</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-warning text-center">No trains found for this route and date.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

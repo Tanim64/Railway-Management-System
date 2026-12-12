@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Railway Assistant - Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); min-height: 100vh; }
+        .chat-container { max-width: 700px; margin: 30px auto; box-shadow: 0 10px 40px rgba(0,0,0,0.2); border-radius: 20px; overflow: hidden; background: white; }
+        .chat-header { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: 20px; text-align: center; }
+        .chat-header h4 { margin: 0; font-weight: bold; }
+        .chat-header small { opacity: 0.9; }
+        .chat-box { height: 450px; overflow-y: auto; padding: 20px; background: #f8f9fa; }
+        .message { margin-bottom: 15px; padding: 12px 18px; border-radius: 18px; max-width: 85%; word-wrap: break-word; white-space: pre-line; animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .user-msg { background: linear-gradient(135deg, #2563eb, #3b82f6); color: white; margin-left: auto; text-align: right; }
+        .bot-msg { background: white; color: #1e293b; border: 1px solid #e2e8f0; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .chat-input { padding: 15px; background: white; border-top: 1px solid #e2e8f0; }
+        .typing { display: inline-block; }
+        .typing span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; margin: 0 2px; animation: bounce 1.4s infinite; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+        .quick-reply { background: #e0f2fe; border: 1px solid #bae6fd; color: #1e40af; padding: 5px 12px; border-radius: 20px; margin: 3px; cursor: pointer; font-size: 0.85rem; display: inline-block; transition: 0.2s; }
+        .quick-reply:hover { background: #2563eb; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary px-3">
+        <a class="navbar-brand" href="/dashboard">🚆 Railway System</a>
+        <a href="/dashboard" class="btn btn-sm btn-outline-light">← Back</a>
+    </nav>
+    
+    <div class="chat-container">
+        <div class="chat-header">
+            <h4>🤖 Railway Assistant</h4>
+            <small>Your 24/7 travel companion</small>
+        </div>
+        <div class="chat-box" id="chatBox">
+            <div class="message bot-msg">Hello! 👋 আমি আপনার Railway Assistant। আপনি আমাকে জিজ্ঞেস করতে পারেন:
+
+• "Dhaka to Chittagong trains"
+• "How to book tickets"
+• "Refund policy"
+• "Classes"</div>
+            <div id="quickReplies">
+                <span class="quick-reply" onclick="quickSend('Dhaka to Chittagong trains')">Dhaka to Chittagong trains</span>
+                <span class="quick-reply" onclick="quickSend('How to book tickets')">How to book</span>
+                <span class="quick-reply" onclick="quickSend('Refund policy')">Refund policy</span>
+                <span class="quick-reply" onclick="quickSend('Classes')">Classes</span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <div class="input-group">
+                <input type="text" id="userInput" class="form-control" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()" autocomplete="off">
+                <button class="btn btn-primary" onclick="sendMessage()">Send ➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+            await processMessage(message);
+            input.value = '';
+        }
+
+        async function quickSend(message) {
+            await processMessage(message);
+        }
+
+        async function processMessage(message) {
+            const chatBox = document.getElementById('chatBox');
+            
+            // Remove quick replies after first interaction
+            const qr = document.getElementById('quickReplies');
+            if (qr) qr.remove();
+            
+            // User message
+            chatBox.innerHTML += `<div class="message user-msg">${message}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Typing indicator
+            const typingId = 'typing-' + Date.now();
+            chatBox.innerHTML += `<div class="message bot-msg" id="${typingId}"><span class="typing"><span></span><span></span><span></span></span></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                // ২০ সেকেন্ডের টাইমআউট
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+                const response = await fetch('/chatbot', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: message}),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                
+                const data = await response.json();
+                
+                document.getElementById(typingId).remove();
+                chatBox.innerHTML += `<div class="message bot-msg">${data.response}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (error) {
+                document.getElementById(typingId).remove();
+                let errorMsg = "❌ Sorry, an error occurred. Please try again.";
+                if (error.name === 'AbortError') {
+                    errorMsg = "⏱️ Server took too long to respond. Please try again.";
+                }
+                chatBox.innerHTML += `<div class="message bot-msg">${errorMsg}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>

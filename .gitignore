@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.venv/
+venv/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Local project material that may contain personal or sample records
+database/
+Railway Management System (1).pdf
+/ER_Diagram.png/
+/diagram e-r .svg/
+
+# Editor and operating system files
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
